@@ -177,7 +177,7 @@ export function CamberSession() {
           </Card>
           <Card>
             <Badge tone="warning">Verify before adjustment</Badge>
-            <Body>Check the sign and zero on a known wheel, and have a qualified alignment shop verify the Datsun. The 1976 Datsun may have limited suspension adjustability.</Body>
+            <Body>Check the sign and zero on a known wheel, and have a qualified alignment shop verify the vehicle. Suspension adjustability varies by vehicle.</Body>
             <Button title={saving ? 'Saving session...' : 'Save session'} onPress={() => { void saveResult(); }} disabled={saving} />
             {saveMessage ? <Muted>{saveMessage}</Muted> : null}
             <Button title="Start a new camber pass" variant="secondary" onPress={restart} />

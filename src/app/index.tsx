@@ -8,14 +8,14 @@ export default function HomeScreen() {
       <View style={styles.heading}>
         <Badge tone="accent">Cross-platform prototype</Badge>
         <Subtitle>Phone + printed bracket</Subtitle>
-        <Title>Datsun Alignment Lab</Title>
+        <Title>Alignment Lab</Title>
         <Body>A sensor-based toe and camber companion for Android and iOS.</Body>
       </View>
 
       <Card>
         <Subtitle>Vehicle profile</Subtitle>
-        <Title>1976 Datsun</Title>
-        <Body>Use level, firm ground and wheel chocks. This classic may have limited suspension adjustability; do not force adjustment points.</Body>
+        <Title>My vehicle</Title>
+        <Body>Use level, firm ground and wheel chocks. Suspension adjustability varies by vehicle; do not force adjustment points.</Body>
         <Muted>Readings are estimates. A qualified alignment shop should verify the car before highway driving or carrying heavy loads.</Muted>
       </Card>
 

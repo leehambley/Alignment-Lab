@@ -34,7 +34,7 @@ export default function GuideScreen() {
       </Card>
 
       <Card>
-        <Subtitle>Datsun safety</Subtitle>
+        <Subtitle>Vehicle safety</Subtitle>
         <Body>Use a level, firm surface, engine off, steering centred, and wheel chocks. Keep hands and clothing clear of the tire and suspension.</Body>
         <Muted>Do not adjust tie rods, control arms, or other parts from an unverified phone reading. Have a qualified alignment shop check the result before highway driving or carrying heavy loads.</Muted>
       </Card>

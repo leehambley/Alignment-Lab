@@ -6,13 +6,36 @@ import {
   upsertSession,
 } from './sessionModel';
 
-const SESSIONS_KEY = 'datsun-alignment:sessions:v1';
-const DELETED_SESSIONS_KEY = 'datsun-alignment:deleted-session-ids:v1';
+const SESSIONS_KEY = 'alignment-lab:sessions:v1';
+const DELETED_SESSIONS_KEY = 'alignment-lab:deleted-session-ids:v1';
 let writeQueue: Promise<unknown> = Promise.resolve();
+let migrationQueue: Promise<void> = Promise.resolve();
 
 function enqueue<T>(operation: () => Promise<T>): Promise<T> {
   const result = writeQueue.then(operation, operation);
   writeQueue = result.then(() => undefined, () => undefined);
+  return result;
+}
+
+async function migrateLegacyKey(currentKey: string, suffix: string): Promise<void> {
+  const keys = await AsyncStorage.getAllKeys();
+  const legacyKey = keys.find((key) => key !== currentKey && key.endsWith(suffix));
+  if (!legacyKey) return;
+  const currentValue = await AsyncStorage.getItem(currentKey);
+  if (currentValue === null) {
+    const legacyValue = await AsyncStorage.getItem(legacyKey);
+    if (legacyValue !== null) await AsyncStorage.setItem(currentKey, legacyValue);
+  }
+  await AsyncStorage.removeItem(legacyKey);
+}
+
+function ensureMigrated(): Promise<void> {
+  const result = migrationQueue.then(async () => {
+    // Migrate any prior app namespace with the same versioned suffix.
+    await migrateLegacyKey(SESSIONS_KEY, ':sessions:v1');
+    await migrateLegacyKey(DELETED_SESSIONS_KEY, ':deleted-session-ids:v1');
+  });
+  migrationQueue = result.then(() => undefined, () => undefined);
   return result;
 }
 
@@ -27,12 +50,14 @@ function parseDeletedSessionIds(value: string | null): string[] {
   }
 }
 
-export function loadSessions(): Promise<AlignmentSession[]> {
-  return AsyncStorage.getItem(SESSIONS_KEY).then(parseSessions);
+export async function loadSessions(): Promise<AlignmentSession[]> {
+  await ensureMigrated();
+  return parseSessions(await AsyncStorage.getItem(SESSIONS_KEY));
 }
 
-export function loadDeletedSessionIds(): Promise<string[]> {
-  return AsyncStorage.getItem(DELETED_SESSIONS_KEY).then(parseDeletedSessionIds);
+export async function loadDeletedSessionIds(): Promise<string[]> {
+  await ensureMigrated();
+  return parseDeletedSessionIds(await AsyncStorage.getItem(DELETED_SESSIONS_KEY));
 }
 
 export function saveSession(session: AlignmentSession): Promise<AlignmentSession[]> {
@@ -45,7 +70,10 @@ export function saveSession(session: AlignmentSession): Promise<AlignmentSession
 }
 
 export function replaceSessions(sessions: AlignmentSession[]): Promise<void> {
-  return enqueue(() => AsyncStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions)));
+  return enqueue(async () => {
+    await ensureMigrated();
+    await AsyncStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+  });
 }
 
 export function deleteSession(id: string): Promise<AlignmentSession[]> {
@@ -75,5 +103,8 @@ export function clearDeletedSessionIds(ids: string[]): Promise<void> {
 }
 
 export function clearSessions(): Promise<void> {
-  return enqueue(() => AsyncStorage.removeItem(SESSIONS_KEY));
+  return enqueue(async () => {
+    await ensureMigrated();
+    await AsyncStorage.removeItem(SESSIONS_KEY);
+  });
 }

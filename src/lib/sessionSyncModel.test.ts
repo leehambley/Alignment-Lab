@@ -7,7 +7,7 @@ import {
   serializeSession,
 } from './sessionSyncModel';
 
-function session(id: string, createdAt: string, vehicle = '1976 Datsun'): AlignmentSession {
+function session(id: string, createdAt: string, vehicle = 'My vehicle'): AlignmentSession {
   return {
     id,
     vehicle,

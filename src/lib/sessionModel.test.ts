@@ -25,7 +25,7 @@ test('sessions round-trip through serialized storage', () => {
   assert.equal(parsed.length, 1);
   assert.equal(parsed[0].id, 'session-1');
   assert.equal(parsed[0].toe?.front.totalToeDeg, 2);
-  assert.equal(parsed[0].vehicle, '1976 Datsun');
+  assert.equal(parsed[0].vehicle, 'My vehicle');
 });
 
 test('invalid stored data is ignored', () => {
@@ -37,11 +37,11 @@ test('invalid stored data is ignored', () => {
 test('upsert replaces the same session and sorts newest first', () => {
   const first = createSession('toe', toeResult, { id: 'first', now: new Date('2026-01-01T00:00:00Z') });
   const second = createSession('toe', toeResult, { id: 'second', now: new Date('2026-01-02T00:00:00Z') });
-  const updated = { ...first, vehicle: 'Updated Datsun' };
+  const updated = { ...first, vehicle: 'Updated vehicle' };
   const sessions = upsertSession(upsertSession([], first), second);
   const replaced = upsertSession(sessions, updated);
   assert.equal(replaced.length, 2);
   assert.equal(replaced[0].id, 'second');
-  assert.equal(replaced[1].vehicle, 'Updated Datsun');
+  assert.equal(replaced[1].vehicle, 'Updated vehicle');
   assert.deepEqual(removeSession(replaced, 'first').map((item) => item.id), ['second']);
 });

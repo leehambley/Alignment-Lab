@@ -37,7 +37,7 @@ export function createSession(
   const createdAt = (options.now ?? new Date()).toISOString();
   const session: AlignmentSession = {
     id: options.id ?? createSessionId(options.now?.getTime()),
-    vehicle: options.vehicle ?? '1976 Datsun',
+    vehicle: options.vehicle ?? 'My vehicle',
     kind,
     createdAt,
     updatedAt: createdAt,

@@ -194,7 +194,7 @@ export function ToeSession() {
           </Card>
           <Card>
             <Badge tone="warning">Safety check</Badge>
-            <Body>Do not adjust suspension or steering parts from these numbers alone. Have a qualified alignment shop verify the Datsun before highway driving or carrying heavy loads.</Body>
+            <Body>Do not adjust suspension or steering parts from these numbers alone. Have a qualified alignment shop verify the vehicle before highway driving or carrying heavy loads.</Body>
             <Button title={saving ? 'Saving session...' : 'Save session'} onPress={() => { void saveResult(); }} disabled={saving} />
             {saveMessage ? <Muted>{saveMessage}</Muted> : null}
             <Button title="Start a new toe lap" variant="secondary" onPress={restart} />

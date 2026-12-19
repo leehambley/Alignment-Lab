@@ -1,6 +1,6 @@
-# Datsun Alignment Lab
+# Alignment Lab
 
-A cross-platform Expo/React Native prototype for using a phone and a printed bracket to estimate wheel toe and camber. It is designed for a 1976 Datsun, but the measurements are estimates and must be verified before suspension or steering work.
+A cross-platform Expo/React Native prototype for using a phone and a printed bracket to estimate wheel toe and camber on compatible vehicles. The measurements are estimates and must be verified before suspension or steering work.
 
 ## Run
 
@@ -39,7 +39,7 @@ The toe calculation uses quaternion integration of gyroscope samples with accele
 Sessions are saved on the device first. The Saved sessions screen can optionally sign in with Google and sync saved sessions through Cloud Firestore; raw sensor streams are not uploaded.
 
 1. Create a Firebase project, register a web app, enable Google sign-in, and create a Cloud Firestore database.
-2. Register the Android app with package name `com.anonymous.datsunalignmentlab` and add the SHA-1 fingerprint from `android/gradlew signingReport`.
+2. Register the Android app with package name `com.anonymous.alignmentlab` and add the SHA-1 fingerprint from `android/gradlew signingReport`.
 3. Download `google-services.json` into the project root and set `android.googleServicesFile` to `./google-services.json` in `app.json`.
 4. Copy `.env.example` to `.env.local` and fill in the Firebase web config and Google **web** OAuth client ID. `.env.local` is ignored by git; these public client values are embedded in the app bundle and must not contain private keys.
 5. Review and deploy `firestore.rules` separately. The rules restrict each session collection to its signed-in owner. Deploying rules or creating cloud resources is not performed by the app.
@@ -49,5 +49,5 @@ Sessions are saved on the device first. The Saved sessions screen can optionally
 - This is not a validated commercial alignment system or a professional alignment machine.
 - The full wall-based bracket calibration, floor-slope correction, factory specification lookup, caster, steer-ahead, and thrust-angle measurement are not implemented.
 - Toe results are relative to the lap's starting direction; camber sign and zero need physical validation.
-- Physical sensor, bracket, and cloud-sync validation on the Pixel and Datsun are still required. Test on the phone and car before relying on any reading.
+- Physical sensor, bracket, and cloud-sync validation on the Pixel and a test vehicle are still required. Test on the phone and car before relying on any reading.
 - Have a qualified alignment shop verify the car before highway driving or carrying heavy loads.
