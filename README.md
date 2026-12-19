@@ -6,7 +6,17 @@ A cross-platform Expo/React Native prototype for using a phone and a printed bra
 
 *Original illustrative geometry. The support-free printable concept in [printables/support-free-bracket](printables/support-free-bracket/) still requires slicer and physical print/fit validation.*
 
-## Run
+## Use the app
+
+1. Install the Android APK from [GitHub Releases](https://github.com/leehambley/Alignment-Lab/releases) when one is available. Android may ask you to allow installation from your browser or file manager.
+2. Use a phone with both an accelerometer and a gyroscope. Prepare the bracket and wedge, and make sure the phone sits flat in its case.
+3. Park on level, firm ground with the engine off, steering centred, and wheel chocks in place.
+4. Open Alignment Lab and complete the ground-rest step. Then choose a toe lap or camber pass and keep the bracket still until the reading is captured.
+5. Save a session if you want to keep it. Google sign-in is optional and only syncs saved sessions; raw sensor streams stay on the device.
+
+> These are estimates, not a professional alignment measurement. Have a qualified alignment shop verify the vehicle before making suspension or steering adjustments.
+
+## Developer setup
 
 Use a Node version supported by Expo SDK 58 (22.13+, 24.3+, or 26+).
 
@@ -16,6 +26,15 @@ npm run android
 ```
 
 You can also run `npx expo start` for local development. A phone with both a gyroscope and an accelerometer is required. Google sign-in uses native code, so use a development build or a locally built APK rather than Expo Go for the cloud features.
+
+## Android releases
+
+The GitHub Actions workflow in `.github/workflows/release-android.yml` builds a release APK when a GitHub Release is published and attaches it to that release for sideloading. Before the first release, repository maintainers must add these Actions secrets:
+
+- `GOOGLE_SERVICES_JSON`: the Firebase Android configuration for `com.anonymous.alignmentlab`.
+- `ENV_LOCAL`: the Expo public Firebase web configuration and Google web OAuth client ID.
+
+The prototype workflow uses the Android debug signing key so APKs can be sideloaded. A production release should use a dedicated release signing key.
 
 ## Checks
 

@@ -1,0 +1,59 @@
+name: Release Android APK
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android/setup-android@v3
+      - name: Install dependencies
+        run: npm ci
+      - name: Configure Firebase and Expo
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          ENV_LOCAL: ${{ secrets.ENV_LOCAL }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ] || [ -z "$ENV_LOCAL" ]; then
+            echo "Set GOOGLE_SERVICES_JSON and ENV_LOCAL Actions secrets first."
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json
+          printf '%s' "$ENV_LOCAL" > .env.local
+          grep -q 'com.anonymous.alignmentlab' google-services.json
+      - name: Sync Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Build release APK
+        run: ./android/gradlew -p android assembleRelease -Pandroid.enableMinifyInReleaseBuilds=false --no-daemon
+      - name: Package APK
+        env:
+          TAG_NAME: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/alignment-lab-${TAG_NAME}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alignment-lab-android-apk
+          path: dist/alignment-lab-*.apk
+      - name: Attach APK to GitHub Release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG_NAME" "dist/alignment-lab-${TAG_NAME}.apk" --clobber
