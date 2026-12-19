@@ -1,8 +1,9 @@
 {
   "expo": {
-    "name": "2026-12-18-google-pixel-9-pro-i-63fe8207",
-    "slug": "2026-12-18-google-pixel-9-pro-i-63fe8207",
+    "name": "Datsun Alignment Lab",
+    "slug": "datsun-alignment-lab",
     "version": "1.0.0",
+    "scheme": "datsunalignment",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -16,10 +17,26 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.anonymous.datsunalignmentlab",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "Allow Datsun Alignment Lab to access motion sensors for wheel alignment measurements."
+        }
+      ],
+      "@react-native-google-signin/google-signin"
+    ],
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }
