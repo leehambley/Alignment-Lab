@@ -166,16 +166,57 @@ for index in range(5):
         radius=0.075,
     )
 
-# Original bracket tray, phone, end stop, side rail, and wedge.
-cube("Bracket tray", (0, -1.75, 5.45), (2.10, 1.45, 0.15), bracket_mat, bevel=0.07)
-cube("Bracket inset", (0, -1.75, 5.54), (1.88, 1.23, 0.035), bracket_top_mat, bevel=0.035)
-cube("Phone case", (-0.05, -1.75, 5.65), (1.90, 1.05, 0.14), phone_mat, bevel=0.10)
-cube("Phone", (-0.05, -1.75, 5.76), (1.72, 0.90, 0.10), phone_mat, bevel=0.08)
-cube("Phone screen", (-0.05, -1.75, 5.825), (1.48, 0.68, 0.025), screen_mat, bevel=0.05)
-cube("Front end stop", (0.93, -1.75, 5.77), (0.12, 1.10, 0.35), bracket_mat, bevel=0.035)
-cube("Side rail", (-0.05, -1.20, 5.75), (1.80, 0.10, 0.25), bracket_mat, bevel=0.03)
-cube("Phone wedge", (-0.05, -2.28, 5.66), (1.25, 0.22, 0.18), orange_mat, bevel=0.04)
-cylinder("Camera lens", (-0.65, -1.48, 5.85), 0.065, 0.035, hub_mat, vertices=48)
+# Original bracket geometry in millimetres, mapped into the render scene.
+SCALE = 0.01
+BRACKET_Y = -1.75
+BRACKET_Z = 5.24
+
+
+def bracket_point(x, y, z):
+    return (x * SCALE, BRACKET_Y + y * SCALE, BRACKET_Z + z * SCALE)
+
+
+def bracket_cube(name, location, dimensions, mat, bevel=0.0):
+    return cube(name, bracket_point(*location), tuple(value * SCALE for value in dimensions), mat, bevel)
+
+
+def bracket_prism(name, points, z_min, z_max, mat):
+    count = len(points)
+    vertices = [bracket_point(x, y, z_min) for x, y in points] + [bracket_point(x, y, z_max) for x, y in points]
+    faces = [tuple(range(count - 1, -1, -1)), tuple(range(count, count * 2))]
+    for index in range(count):
+        next_index = (index + 1) % count
+        faces.append((index, next_index, next_index + count, index + count))
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(vertices, [], faces)
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    scene.collection.objects.link(obj)
+    obj.data.materials.append(mat)
+    return obj
+
+
+def arm_points(x_center):
+    return [
+        (x_center - 5, -116),
+        (x_center - 2, -124),
+        (x_center + 2, -124),
+        (x_center + 5, -116),
+        (x_center + 5, 116),
+        (x_center + 2, 124),
+        (x_center - 2, 124),
+        (x_center - 5, 116),
+    ]
+
+
+bracket_cube("Bracket tray", (0, 0, 3), (210, 184, 6), bracket_mat, bevel=0.04)
+bracket_cube("Phone case", (-5, 0, 13), (190, 105, 14), phone_mat, bevel=0.08)
+bracket_cube("Phone", (-5, 0, 25), (172, 90, 10), phone_mat, bevel=0.06)
+bracket_cube("Phone screen", (-5, 0, 31.25), (148, 68, 2.5), screen_mat, bevel=0.04)
+bracket_cube("Front end stop", (86, 0, 19), (6, 120, 26), bracket_mat, bevel=0.025)
+bracket_cube("Side rail", (0, 55, 11), (150, 6, 10), bracket_mat, bevel=0.02)
+bracket_cube("Phone wedge", (-5, -53, 15), (125, 22, 18), orange_mat, bevel=0.03)
+cylinder("Camera lens", bracket_point(-65, 23, 33), 0.065, 0.035, hub_mat, vertices=48)
 screen_text = bpy.data.curves.new("Phone screen lettering", "FONT")
 screen_text.body = "PLACEHOLDER\nPHONE"
 screen_text.align_x = "CENTER"
@@ -184,20 +225,17 @@ screen_text.size = 0.11
 screen_text.space_line = 1.1
 screen_text_obj = bpy.data.objects.new("Phone screen lettering", screen_text)
 scene.collection.objects.link(screen_text_obj)
-screen_text_obj.location = (-0.05, -1.75, 5.85)
+screen_text_obj.location = bracket_point(-5, 0, 34)
 screen_text_obj.data.materials.append(white_mat)
 
-# Two original hook rails straddle the rim lip at the two contact stations.
-for x in (-0.98, 0.98):
-    cube("Upper hook rail", (x, -0.70, 5.42), (0.12, 3.30, 0.08), bracket_mat, bevel=0.025)
-    cube("Lower hook rail", (x, -0.70, 5.20), (0.12, 3.30, 0.08), bracket_mat, bevel=0.025)
-    for y in (-2.30, 0.90):
-        cube("Hook end", (x, y, 5.31), (0.14, 0.12, 0.30), bracket_mat, bevel=0.025)
-    cube("Rim contact pad", (x, -1.02, 5.24), (0.16, 0.18, 0.055), orange_mat, bevel=0.015)
+# Flat, chamfered pins share the tray's print plane; there is no lower jaw.
+for x in (-98, 98):
+    bracket_prism("Flat alignment pin", arm_points(x), 0, 6, bracket_mat)
+    bracket_cube("Rim contact pad", (x, 70, 3), (16, 18, 6), orange_mat, bevel=0.01)
 
 # FRONT arrow on the outer edge of the tray.
-curve("Front direction", [(-0.70, -2.43, 5.58), (0.65, -2.43, 5.58)], blue_mat, radius=0.025)
-bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.09, radius2=0, depth=0.20, location=(0.76, -2.43, 5.58), rotation=(0, math.radians(90), 0))
+curve("Front direction", [bracket_point(-70, -96, 7), bracket_point(65, -96, 7)], blue_mat, radius=0.025)
+bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.09, radius2=0, depth=0.20, location=bracket_point(76, -96, 7), rotation=(0, math.radians(90), 0))
 front_tip = bpy.context.object
 front_tip.name = "Front arrow tip"
 front_tip.data.materials.append(blue_mat)
@@ -250,7 +288,7 @@ def label(text, pixel_x, pixel_y, size_px=24, mat=white_mat, align="LEFT"):
 
 
 label("3D MEASUREMENT SETUP", 58, 52, 34, white_mat)
-label("Original bracket concept; perspective illustration", 60, 91, 20, muted_mat)
+label("Original flat-pin bracket; perspective illustration", 60, 91, 20, muted_mat)
 label("1  BRACKET + PLACEHOLDER PHONE", 82, 158, 23, white_mat)
 label("2  WHEEL / RIM CONTACT", 790, 158, 23, white_mat)
 label("FRONT / car direction", 330, 199, 19, blue_mat, "CENTER")
@@ -258,7 +296,7 @@ label("TOE", 1090, 145, 28, orange_mat, "CENTER")
 label("flat on rim; relative yaw", 1090, 179, 18, orange_mat, "CENTER")
 label("CAMBER", 1120, 600, 27, orange_mat, "CENTER")
 label("upright at side; gravity tilt", 1120, 634, 18, orange_mat, "CENTER")
-label("Toe: hook rails straddle the metal rim lip", 60, 820, 21, white_mat)
+label("Toe: flat pins bear on the metal rim lip; no supports intended", 60, 820, 21, white_mat)
 label("Camber: stand the bracket upright at the wheel side", 60, 854, 19, muted_mat)
 
 # Soft studio lighting.
