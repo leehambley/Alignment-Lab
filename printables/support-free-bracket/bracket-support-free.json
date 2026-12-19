@@ -1,0 +1,25 @@
+{
+  "design": "Original flat-pin bracket concept",
+  "units": "mm",
+  "print_orientation": "Tray back on bed, +Z up",
+  "pin_design": "Single flat arms with 45-degree chamfered tips; no lower jaw or closed hook",
+  "support_intent": "No supports; vertical rails and coplanar pin arms",
+  "mesh": {
+    "vertices": 72,
+    "faces": 50,
+    "non_manifold_edges": 0,
+    "boundary_edges": 0,
+    "bounds_min_mm": [
+      -105.0,
+      -124.0,
+      0.0
+    ],
+    "bounds_max_mm": [
+      105.0,
+      124.0,
+      32.0
+    ],
+    "downward_overhang_faces_above_bed": []
+  },
+  "validation_note": "Geometric check only. Run a slicer and physical print/fit test before use."
+}

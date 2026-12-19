@@ -2,6 +2,10 @@
 
 A cross-platform Expo/React Native prototype for using a phone and a printed bracket to estimate wheel toe and camber on compatible vehicles. The measurements are estimates and must be verified before suspension or steering work.
 
+![Perspective 3D render of an original bracket and phone hooked over a wheel rim](assets/bracket-overview-3d.png)
+
+*Original illustrative geometry. The support-free printable concept in [printables/support-free-bracket](printables/support-free-bracket/) still requires slicer and physical print/fit validation.*
+
 ## Run
 
 Use a Node version supported by Expo SDK 58 (22.13+, 24.3+, or 26+).
